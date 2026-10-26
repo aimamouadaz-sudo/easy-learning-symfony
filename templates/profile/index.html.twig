@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My account - WebLearning{% endblock %}
+
+{% block body %}
+    <div class="container mt-5 mb-5" style="max-width: 700px;">
+        <h2>My account</h2>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        {% if app.user.imageName %}
+            <img
+                src="{{ asset('uploads/users/' ~ app.user.imageName) }}"
+                alt="Profile photo"
+                style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%;"
+            >
+        {% endif %}
+
+        <p><strong>First name:</strong> {{ app.user.firstName }}</p>
+        <p><strong>Last name:</strong> {{ app.user.lastName }}</p>
+        <p><strong>Email:</strong> {{ app.user.email }}</p>
+
+        <p>
+            <strong>Role:</strong>
+            {% if is_granted('ROLE_ADMIN') %}
+                Administrator
+            {% else %}
+                User
+            {% endif %}
+        </p>
+
+        <a href="{{ path('app_profile_edit') }}" class="btn btn-primary">
+            Update my account
+        </a>
+    </div>
+{% endblock %}

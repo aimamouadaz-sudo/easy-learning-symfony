@@ -1,0 +1,75 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Détails de la formation{% endblock %}
+
+{% block body %}
+    <h2>Détails de la formation</h2>
+
+    <p>
+        <a href="{{ path('app_admin_course_index') }}">
+            <i class="bi bi-arrow-left"></i>
+            Retour à la gestion des cours
+        </a>
+    </p>
+
+    <hr>
+
+    <h3>{{ course.title }}</h3>
+
+    {% if course.imageName %}
+        <img
+            src="{{ vich_uploader_asset(course, 'imageFile') }}"
+            alt="{{ course.title }}"
+            style="max-width: 300px; width: 100%; height: auto;"
+        >
+    {% endif %}
+
+    <p><strong>ID :</strong> {{ course.id }}</p>
+
+    <p><strong>Prix :</strong> {{ course.price }} €</p>
+
+    <p>
+        <strong>Description :</strong><br>
+        {{ course.description }}
+    </p>
+
+    {% if course.fullDescription %}
+        <p>
+            <strong>Description complète :</strong><br>
+            {{ course.fullDescription }}
+        </p>
+    {% endif %}
+
+    <p>
+        <strong>Durée :</strong>
+        {{ course.duration is not null ? course.duration ~ ' heures' : 'Non précisée' }}
+    </p>
+
+    <p>
+        <strong>Catégorie :</strong>
+        {{ course.category ? course.category.name : 'Non classée' }}
+    </p>
+
+    <p>
+        <strong>Niveau :</strong>
+        {{ course.level ? course.level.name : 'Non précisé' }}
+    </p>
+
+
+    {% if course.program %}
+        <p>
+            <strong>Programme :</strong>
+            <a href="{{ vich_uploader_asset(course, 'programFile') }}" target="_blank" rel="noopener noreferrer">
+                Consulter le programme
+            </a>
+        </p>
+    {% endif %}
+
+
+    <hr>
+
+    <a href="{{ path('app_course_edit', {id: course.id}) }}">
+        <i class="bi bi-pencil-square"></i>
+        Modifier cette formation
+    </a>
+{% endblock %}

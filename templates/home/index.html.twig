@@ -1,0 +1,1097 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Accueil - {{ sitename }}
+{% endblock %}
+
+{% block body %}
+    <style>
+        .home-page {
+            --home-primary: #4f46e5;
+            --home-primary-dark: #3730a3;
+            --home-text: #172554;
+            --home-muted: #64748b;
+            --home-border: #e8edf5;
+            color: var(--home-text);
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .home-page * {
+            box-sizing: border-box;
+        }
+
+        .home-container {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .home-hero {
+            position: relative;
+            padding: 82px 0 90px;
+            background:
+                radial-gradient(ellipse at 90% 15%, rgba(196, 181, 253, .30), transparent 35%),
+                radial-gradient(ellipse at 5% 90%, rgba(165, 180, 252, .22), transparent 35%),
+                linear-gradient(135deg, #f8faff 0%, #eef2ff 55%, #f8faff 100%);
+        }
+
+        .home-hero-grid {
+            display: grid;
+            grid-template-columns: 1.08fr .92fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .home-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            margin-bottom: 24px;
+            border: 1px solid #dbe3ff;
+            border-radius: 999px;
+            background: rgba(255,255,255,.8);
+            color: #4338ca;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .home-eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6366f1;
+        }
+
+        .home-hero h1 {
+            margin: 0 0 23px;
+            font-size: clamp(36px, 4.3vw, 57px);
+            line-height: 1.15;
+            letter-spacing: -2px;
+            font-weight: 850;
+        }
+
+        .home-hero h1 span {
+            color: var(--home-primary);
+        }
+
+        .home-hero-description {
+            max-width: 550px;
+            margin: 0 0 30px;
+            color: var(--home-muted);
+            font-size: 17px;
+            line-height: 1.9;
+        }
+
+        .home-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-bottom: 34px;
+        }
+
+        .home-btn {
+            min-height: 49px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .home-btn-primary {
+            color: #ffffff;
+            background: var(--home-primary);
+            box-shadow: 0 9px 20px rgba(79,70,229,.20);
+        }
+
+        .home-btn-primary:hover {
+            color: #ffffff;
+            background: var(--home-primary-dark);
+            box-shadow: 0 12px 25px rgba(79,70,229,.27);
+        }
+
+        .home-btn-secondary {
+            color: #334155;
+            border: 1px solid #dbe3f0;
+            background: #ffffff;
+        }
+
+        .home-btn-secondary:hover {
+            color: var(--home-primary);
+            border-color: #c7d2fe;
+        }
+
+        .home-trust {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 19px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .home-trust-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .home-trust-check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            color: #4338ca;
+            background: #e0e7ff;
+            font-size: 12px;
+        }
+
+        .home-visual {
+            position: relative;
+            min-height: 390px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-visual-card {
+            width: 100%;
+            max-width: 435px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 25px;
+            background: rgba(255,255,255,.91);
+            box-shadow: 0 25px 65px rgba(49,46,129,.13);
+            transform: rotate(1deg);
+        }
+
+        .home-visual-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 23px;
+        }
+
+        .home-visual-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .home-visual-badge {
+            padding: 7px 10px;
+            border-radius: 9px;
+            color: #4338ca;
+            background: #eef2ff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .home-code-window {
+            padding: 19px;
+            border-radius: 16px;
+            background: #111827;
+            color: #e2e8f0;
+        }
+
+        .home-code-dots {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 22px;
+        }
+
+        .home-code-dots span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .home-code-line {
+            margin: 13px 0;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .home-code-purple { color: #c4b5fd; }
+        .home-code-green { color: #86efac; }
+        .home-code-blue { color: #7dd3fc; }
+        .home-code-orange { color: #fdba74; }
+
+        .home-visual-progress {
+            margin-top: 21px;
+            padding: 15px;
+            border: 1px solid #eef2f7;
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .home-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 11px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .home-progress-heading span:last-child {
+            color: var(--home-primary);
+        }
+
+        .home-progress-track {
+            height: 7px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .home-progress-fill {
+            width: 68%;
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .home-float {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px 16px;
+            border: 1px solid #edf0f7;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 13px 30px rgba(15,23,42,.10);
+        }
+
+        .home-float-one {
+            top: 28px;
+            right: -14px;
+        }
+
+        .home-float-two {
+            bottom: 23px;
+            left: -20px;
+        }
+
+        .home-float-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #eef2ff;
+            font-size: 20px;
+        }
+
+        .home-float strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #172554;
+            font-size: 13px;
+        }
+
+        .home-float small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .home-benefits {
+            padding: 35px 0;
+            border-bottom: 1px solid var(--home-border);
+            background: #ffffff;
+        }
+
+        .home-benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .home-benefit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+        }
+
+        .home-benefit-icon {
+            width: 47px;
+            height: 47px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #eef2ff;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .home-benefit strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .home-benefit p {
+            margin: 0;
+            color: var(--home-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .home-section {
+            padding: 83px 0;
+        }
+
+        .home-section-heading {
+            max-width: 650px;
+            margin: 0 auto 43px;
+            text-align: center;
+        }
+
+        .home-section-kicker {
+            display: block;
+            margin-bottom: 13px;
+            color: var(--home-primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .home-section-heading h2 {
+            margin: 0 0 15px;
+            font-size: clamp(28px, 3vw, 38px);
+            letter-spacing: -1px;
+            line-height: 1.25;
+        }
+
+        .home-section-heading p {
+            margin: 0;
+            color: var(--home-muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .home-course-placeholder {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 23px;
+        }
+
+        .home-course-card {
+            padding: 26px;
+            border: 1px solid var(--home-border);
+            border-radius: 20px;
+            background: #ffffff;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .home-course-card:hover {
+            transform: translateY(-5px);
+            border-color: #c7d2fe;
+            box-shadow: 0 18px 38px rgba(30,41,59,.07);
+        }
+
+        .home-course-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            border-radius: 17px;
+            background: #eef2ff;
+            font-size: 27px;
+        }
+
+        .home-course-card:nth-child(2) .home-course-icon {
+            background: #ecfdf5;
+        }
+
+        .home-course-card:nth-child(3) .home-course-icon {
+            background: #fff7ed;
+        }
+
+        .home-course-card h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        .home-course-card p {
+            min-height: 52px;
+            margin: 0 0 20px;
+            color: var(--home-muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .home-course-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--home-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .home-course-link:hover {
+            color: var(--home-primary-dark);
+        }
+
+        .home-about {
+            padding: 78px 0;
+            background: #f8faff;
+        }
+
+        .home-about-grid {
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            align-items: center;
+            gap: 70px;
+        }
+
+        .home-about-art {
+            position: relative;
+            min-height: 330px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #e0e7ff, #f5f3ff 60%, #dbeafe);
+            overflow: hidden;
+        }
+
+        .home-about-art::before,
+        .home-about-art::after {
+            position: absolute;
+            content: "";
+            border: 1px solid rgba(99,102,241,.18);
+            border-radius: 50%;
+        }
+
+        .home-about-art::before {
+            width: 260px;
+            height: 260px;
+        }
+
+        .home-about-art::after {
+            width: 340px;
+            height: 340px;
+        }
+
+        .home-about-symbol {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 155px;
+            height: 155px;
+            border: 9px solid rgba(255,255,255,.65);
+            border-radius: 42px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            font-size: 65px;
+            font-weight: 900;
+            box-shadow: 0 20px 45px rgba(79,70,229,.23);
+            transform: rotate(-7deg);
+        }
+
+        .home-about-content h2 {
+            margin: 0 0 18px;
+            font-size: clamp(28px, 3vw, 37px);
+            line-height: 1.3;
+            letter-spacing: -1px;
+        }
+
+        .home-about-content > p {
+            margin: 0 0 27px;
+            color: var(--home-muted);
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .home-about-list {
+            display: grid;
+            gap: 19px;
+            margin-bottom: 30px;
+        }
+
+        .home-about-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+        }
+
+        .home-about-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 27px;
+            height: 27px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            background: #e0e7ff;
+            color: #4338ca;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .home-about-item strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .home-about-item p {
+            margin: 0;
+            color: var(--home-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .home-cta {
+            padding: 65px 0;
+            background: linear-gradient(120deg, #3730a3, #4f46e5 60%, #6d28d9);
+            color: #ffffff;
+        }
+
+        .home-cta-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 35px;
+        }
+
+        .home-cta h2 {
+            margin: 0 0 13px;
+            font-size: clamp(25px, 3vw, 35px);
+            letter-spacing: -.7px;
+            line-height: 1.3;
+        }
+
+        .home-cta p {
+            max-width: 650px;
+            margin: 0;
+            color: #e0e7ff;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .home-cta .home-btn {
+            flex-shrink: 0;
+            color: #3730a3;
+            background: #ffffff;
+        }
+
+        .home-cta .home-btn:hover {
+            color: #312e81;
+            background: #eef2ff;
+        }
+
+        @media (max-width: 900px) {
+            .home-hero {
+                padding: 60px 0 70px;
+            }
+
+            .home-hero-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .home-hero-copy {
+                max-width: 700px;
+            }
+
+            .home-visual {
+                width: min(100%, 500px);
+                margin: 0 auto;
+            }
+
+            .home-about-grid {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .home-about-art {
+                min-height: 280px;
+            }
+
+            .home-course-placeholder {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .home-course-card:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .home-float-one {
+                right: 0;
+            }
+
+            .home-float-two {
+                left: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .home-container {
+                width: min(100% - 30px, 1160px);
+            }
+
+            .home-hero {
+                padding: 45px 0 55px;
+            }
+
+            .home-hero h1 {
+                font-size: 37px;
+                letter-spacing: -1.5px;
+            }
+
+            .home-hero-description {
+                font-size: 15px;
+            }
+
+            .home-trust {
+                gap: 12px;
+            }
+
+            .home-visual {
+                min-height: 335px;
+            }
+
+            .home-visual-card {
+                padding: 17px;
+                border-radius: 19px;
+            }
+
+            .home-code-window {
+                padding: 14px;
+            }
+
+            .home-code-line {
+                font-size: 11px;
+            }
+
+            .home-float {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .home-float-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 17px;
+            }
+
+            .home-float strong {
+                font-size: 11px;
+            }
+
+            .home-float small {
+                font-size: 10px;
+            }
+
+            .home-benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 23px;
+            }
+
+            .home-benefit {
+                justify-content: flex-start;
+            }
+
+            .home-section {
+                padding: 60px 0;
+            }
+
+            .home-section-heading {
+                margin-bottom: 30px;
+            }
+
+            .home-course-placeholder {
+                grid-template-columns: 1fr;
+            }
+
+            .home-course-card:last-child {
+                grid-column: auto;
+            }
+
+            .home-course-card p {
+                min-height: 0;
+            }
+
+            .home-about {
+                padding: 58px 0;
+            }
+
+            .home-about-art {
+                min-height: 240px;
+            }
+
+            .home-about-symbol {
+                width: 125px;
+                height: 125px;
+                border-radius: 34px;
+                font-size: 52px;
+            }
+
+            .home-cta {
+                padding: 48px 0;
+            }
+
+            .home-cta-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 25px;
+            }
+        }
+    </style>
+
+    <div class="home-page">
+
+        {# HERO SECTION #}
+        <section class="home-hero">
+            <div class="home-container home-hero-grid">
+
+                <div class="home-hero-copy">
+                    <div class="home-eyebrow">
+                        <span class="home-eyebrow-dot"></span>
+                        Votre avenir commence ici
+                    </div>
+
+                    <h1>
+                        Apprenez aujourd'hui,<br>
+                        construisez votre <span>avenir.</span>
+                    </h1>
+
+                    <p class="home-hero-description">
+                        {{ message|default('Découvrez de nouvelles compétences, explorez des domaines qui vous passionnent et avancez à votre rythme grâce à notre plateforme de formation en ligne.') }}
+                    </p>
+
+                    <div class="home-hero-actions">
+                        <a href="{{ path('app_course_index') }}"
+                           class="home-btn home-btn-primary">
+                            Découvrir les formations <span>→</span>
+                        </a>
+
+                        {% if not app.user %}
+                            <a href="{{ path('app_register') }}"
+                               class="home-btn home-btn-secondary">
+                                Créer un compte
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_profile') }}"
+                               class="home-btn home-btn-secondary">
+                                Mon espace personnel
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="home-trust">
+                    <span class="home-trust-item">
+                        <span class="home-trust-check">✓</span>
+                        Apprentissage flexible
+                    </span>
+                        <span class="home-trust-item">
+                        <span class="home-trust-check">✓</span>
+                        Parcourez les formations
+                    </span>
+                    </div>
+                </div>
+
+                <div class="home-visual">
+                    <div class="home-visual-card">
+
+                        <div class="home-visual-top">
+                            <span class="home-visual-label">Mon espace d'apprentissage</span>
+                            <span class="home-visual-badge">WebLearning</span>
+                        </div>
+
+                        <div class="home-code-window">
+                            <div class="home-code-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+
+                            <div class="home-code-line">
+                                <span class="home-code-purple">const</span>
+                                learning = {
+                            </div>
+                            <div class="home-code-line">
+                                &nbsp;&nbsp;skill:
+                                <span class="home-code-green">'development'</span>,
+                            </div>
+                            <div class="home-code-line">
+                                &nbsp;&nbsp;progress:
+                                <span class="home-code-orange">100</span>,
+                            </div>
+                            <div class="home-code-line">
+                                &nbsp;&nbsp;future:
+                                <span class="home-code-blue">'bright'</span>
+                            </div>
+                            <div class="home-code-line">};</div>
+                        </div>
+
+                        <div class="home-visual-progress">
+                            <div class="home-progress-heading">
+                                <span>Votre prochaine compétence</span>
+                                <span>À votre rythme</span>
+                            </div>
+                            <div class="home-progress-track">
+                                <div class="home-progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="home-float home-float-one">
+                        <div class="home-float-icon">💡</div>
+                        <div>
+                            <strong>Explorez de nouvelles idées</strong>
+                            <small>Développez vos compétences</small>
+                        </div>
+                    </div>
+
+                    <div class="home-float home-float-two">
+                        <div class="home-float-icon">🎯</div>
+                        <div>
+                            <strong>Apprenez à votre rythme</strong>
+                            <small>Un parcours qui vous ressemble</small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        {# BENEFITS SECTION #}
+        <section class="home-benefits">
+            <div class="home-container home-benefits-grid">
+
+                <div class="home-benefit">
+                    <div class="home-benefit-icon">📚</div>
+                    <div>
+                        <strong>Des formations variées</strong>
+                        <p>Explorez les sujets disponibles sur la plateforme.</p>
+                    </div>
+                </div>
+
+                <div class="home-benefit">
+                    <div class="home-benefit-icon">🧭</div>
+                    <div>
+                        <strong>Un parcours flexible</strong>
+                        <p>Choisissez les sujets qui correspondent à vos objectifs.</p>
+                    </div>
+                </div>
+
+                <div class="home-benefit">
+                    <div class="home-benefit-icon">🚀</div>
+                    <div>
+                        <strong>Progressez à votre rythme</strong>
+                        <p>Faites de l'apprentissage une habitude durable.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        {# COURSE DISCOVERY SECTION #}
+        <section class="home-section">
+            <div class="home-container">
+
+                <div class="home-section-heading">
+                    <span class="home-section-kicker">Explorez et apprenez</span>
+                    <h2>Découvrez nos formations</h2>
+                    <p>
+                        Trouvez de nouvelles connaissances et explorez les domaines
+                        qui vous intéressent grâce à notre catalogue de formations.
+                    </p>
+                </div>
+
+                <div class="home-course-placeholder">
+
+                    <article class="home-course-card">
+                        <div class="home-course-icon">💻</div>
+                        <h3>Développement web</h3>
+                        <p>
+                            Explorez les technologies du web et découvrez comment
+                            créer des sites et des applications.
+                        </p>
+                        <a href="{{ path('app_course_index') }}"
+                           class="home-course-link">
+                            Voir les formations <span>→</span>
+                        </a>
+                    </article>
+
+                    <article class="home-course-card">
+                        <div class="home-course-icon">🗄️</div>
+                        <h3>Programmation et données</h3>
+                        <p>
+                            Découvrez les concepts de programmation et apprenez
+                            à travailler avec les données.
+                        </p>
+                        <a href="{{ path('app_course_index') }}"
+                           class="home-course-link">
+                            Explorer le catalogue <span>→</span>
+                        </a>
+                    </article>
+
+                    <article class="home-course-card">
+                        <div class="home-course-icon">🧪</div>
+                        <h3>Qualité et bonnes pratiques</h3>
+                        <p>
+                            Familiarisez-vous avec les tests, la qualité logicielle
+                            et les méthodes de travail en informatique.
+                        </p>
+                        <a href="{{ path('app_course_index') }}"
+                           class="home-course-link">
+                            Découvrir le catalogue <span>→</span>
+                        </a>
+                    </article>
+
+                </div>
+
+                <div style="text-align: center; margin-top: 35px;">
+                    <a href="{{ path('app_course_index') }}"
+                       class="home-btn home-btn-primary">
+                        Voir toutes les formations <span>→</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        {# ABOUT SECTION #}
+        <section class="home-about">
+            <div class="home-container home-about-grid">
+
+                <div class="home-about-art">
+                    <div class="home-about-symbol">W</div>
+                </div>
+
+                <div class="home-about-content">
+                    <span class="home-section-kicker">Pourquoi {{ sitename }} ?</span>
+
+                    <h2>Apprendre avec un objectif. Progresser avec confiance.</h2>
+
+                    <p>
+                        Chaque nouvelle compétence est une occasion d'aller plus loin.
+                        {{ sitename }} vous permet de découvrir les formations disponibles
+                        et de construire progressivement votre parcours d'apprentissage.
+                    </p>
+
+                    <div class="home-about-list">
+                        <div class="home-about-item">
+                            <span class="home-about-check">✓</span>
+                            <div>
+                                <strong>Un catalogue accessible</strong>
+                                <p>Consultez les formations disponibles et leurs détails.</p>
+                            </div>
+                        </div>
+
+                        <div class="home-about-item">
+                            <span class="home-about-check">✓</span>
+                            <div>
+                                <strong>Votre espace personnel</strong>
+                                <p>Retrouvez les fonctionnalités de votre compte après connexion.</p>
+                            </div>
+                        </div>
+
+                        <div class="home-about-item">
+                            <span class="home-about-check">✓</span>
+                            <div>
+                                <strong>Des informations utiles</strong>
+                                <p>Consultez également les actualités et les informations de la plateforme.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ path('app_course_index') }}"
+                       class="home-btn home-btn-primary">
+                        Commencer à explorer <span>→</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        {# NEWS SECTION #}
+        <section class="home-section">
+            <div class="home-container">
+
+                <div class="home-section-heading">
+                    <span class="home-section-kicker">Restez informé</span>
+                    <h2>Les actualités de la plateforme</h2>
+                    <p>
+                        Retrouvez les informations et les nouveautés de WebLearning
+                        depuis notre espace actualités.
+                    </p>
+                </div>
+
+                <div style="max-width: 620px; margin: 0 auto; padding: 30px; text-align: center; border: 1px solid #e8edf5; border-radius: 20px; background: #ffffff;">
+                    <div style="font-size: 35px; margin-bottom: 15px;">📰</div>
+                    <h3 style="margin: 0 0 12px; font-size: 20px;">
+                        Ne manquez aucune nouveauté
+                    </h3>
+                    <p style="margin: 0 0 22px; color: #64748b; font-size: 14px; line-height: 1.8;">
+                        Consultez les dernières actualités et les informations
+                        publiées sur notre plateforme.
+                    </p>
+                    <a href="/news" class="home-btn home-btn-secondary">
+                        Consulter les actualités <span>→</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        {# CALL TO ACTION #}
+        <section class="home-cta">
+            <div class="home-container home-cta-inner">
+
+                <div>
+                    <h2>
+                        Prêt à découvrir votre prochaine formation ?
+                    </h2>
+                    <p>
+                        Explorez notre catalogue, découvrez de nouveaux sujets
+                        et faites le premier pas vers vos objectifs.
+                    </p>
+                </div>
+
+                {% if not app.user %}
+                    <a href="{{ path('app_register') }}" class="home-btn">
+                        Créer mon compte <span>→</span>
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_profile') }}" class="home-btn">
+                        Accéder à mon compte <span>→</span>
+                    </a>
+                {% endif %}
+
+            </div>
+        </section>
+
+    </div>
+{% endblock %}

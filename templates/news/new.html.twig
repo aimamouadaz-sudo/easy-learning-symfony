@@ -1,0 +1,39 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une actualité{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h1 class="h3 mb-4">Ajouter une actualité</h1>
+
+                        {{ form_start(form, {
+                            'attr': {'enctype': 'multipart/form-data'}
+                        }) }}
+
+                        {{ form_row(form.name) }}
+                        {{ form_row(form.content) }}
+                        {{ form_row(form.imageFile) }}
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                Publier
+                            </button>
+
+                            <a href="{{ path('app_news_index') }}"
+                               class="btn btn-outline-secondary">
+                                Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

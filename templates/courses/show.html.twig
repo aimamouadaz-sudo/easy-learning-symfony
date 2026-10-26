@@ -1,0 +1,848 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block body %}
+
+<main class="course-page-container">
+
+    <h1>{{ course.title }}</h1>
+
+    {# Messages flash #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {# Navigation des onglets #}
+    <div class="course-tabs">
+        <button type="button" class="course-tab active" data-tab="profil">
+            Profil
+        </button>
+
+        <button type="button" class="course-tab" data-tab="details">
+            Détails
+        </button>
+
+        <button type="button" class="course-tab" data-tab="commentaires">
+            Commentaires ({{ comments|length }})
+        </button>
+
+        <button type="button" class="course-tab" data-tab="poster">
+            Poster un commentaire
+        </button>
+    </div>
+
+    {# Onglet Profil #}
+    <section id="profil" class="course-panel">
+
+        {% if course.imageName %}
+            <img
+                src="{{ vich_uploader_asset(course, 'imageFile') }}"
+                alt="{{ course.title }}"
+                class="course-image"
+            >
+        {% endif %}
+
+        <h2>Profil de la formation</h2>
+
+        <h3>Description</h3>
+        <p>{{ course.description }}</p>
+
+        <p>
+            <strong>Prix :</strong>
+            {{ course.price }} €
+        </p>
+
+        <p>
+            <strong>Durée :</strong>
+            {% if course.duration is not null %}
+                {{ course.duration }} heures
+            {% else %}
+                Non précisée
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Catégorie :</strong>
+            {% if course.category %}
+                {{ course.category.name }}
+            {% else %}
+                Non classée
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Niveau :</strong>
+            {% if course.level %}
+                {{ course.level.name }}
+            {% else %}
+                Non précisé
+            {% endif %}
+        </p>
+
+        {% if course.level and course.level.prerequisite %}
+            <p>
+                <strong>Prérequis :</strong>
+                {{ course.level.prerequisite }}
+            </p>
+        {% endif %}
+
+    </section>
+
+    {# Onglet Détails #}
+    <section id="details" class="course-panel" hidden>
+
+        <h2>Description complète</h2>
+
+        {% if course.fullDescription %}
+            <div class="full-description">
+                {{ course.fullDescription|nl2br }}
+            </div>
+        {% else %}
+            <p>
+                Aucune description complète disponible pour cette formation.
+            </p>
+        {% endif %}
+
+        {% if course.program %}
+            <p>
+                <a
+                    href="{{ asset('uploads/programs/' ~ course.program) }}"
+                    download
+                >
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    Télécharger le programme PDF
+                </a>
+            </p>
+        {% else %}
+            <p>Aucun programme PDF disponible pour cette formation.</p>
+        {% endif %}
+
+    </section>
+
+    {# Onglet Commentaires #}
+
+
+    {% if inactiveComment %}
+        <div class="alert alert-warning mt-4" role="alert">
+            <h4 class="alert-heading">
+                <i class="bi bi-exclamation-triangle"></i>
+                Votre commentaire a été désactivé
+            </h4>
+
+            <p>
+                {{ inactiveComment.moderationMessage }}
+            </p>
+
+            <hr>
+
+            <p class="mb-1">
+                <strong>Votre commentaire :</strong>
+            </p>
+
+            <p class="mb-0">
+                {{ inactiveComment.content }}
+            </p>
+        </div>
+    {% endif %}
+
+    <section id="commentaires" class="course-panel" hidden>
+
+        <h2>Commentaires des étudiants</h2>
+
+        {% if comments is not empty %}
+
+            <div class="course-average-rating">
+                <h3>Note moyenne</h3>
+
+                {% if comments|length > 0 %}
+                    <div class="comment-rating">
+                        {% for i in 1..5 %}
+                            {% if averageRating >= i %}
+                                <i class="bi bi-star-fill"></i>
+                            {% elseif averageRating >= i - 0.5 %}
+                                <i class="bi bi-star-half"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+
+                        <span>
+                {{ averageRating|number_format(1, ',', '.') }}/5
+            </span>
+                    </div>
+                {% else %}
+                    <p>Aucune évaluation pour le moment.</p>
+                {% endif %}
+            </div>
+
+            {% for comment in comments %}
+                <article class="comment-card">
+
+                    <div class="comment-header">
+                        <strong>{{ comment.user.email }}</strong>
+
+                        <span class="comment-date">
+                            {% if comment.createdAt %}
+                                {{ comment.createdAt|date('d/m/Y à H:i') }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="comment-rating"
+                         aria-label="Note : {{ comment.rating }} sur 5">
+
+                        {% for i in 1..5 %}
+                            {% if i <= comment.rating %}
+                                <i class="bi bi-star-fill"
+                                   aria-hidden="true"></i>
+                            {% else %}
+                                <i class="bi bi-star"
+                                   aria-hidden="true"></i>
+                            {% endif %}
+                        {% endfor %}
+
+                        <span>{{ comment.rating }}/5</span>
+                    </div>
+
+                    <p class="comment-content">
+                        {{ comment.content }}
+                    </p>
+
+                </article>
+            {% endfor %}
+
+        {% else %}
+            <p>
+                Aucun commentaire pour le moment.
+                Soyez le premier à donner votre avis !
+            </p>
+        {% endif %}
+
+    </section>
+
+    {# Onglet Poster un commentaire #}
+    <section id="poster" class="course-panel" hidden>
+
+        <h2>Donner votre avis</h2>
+
+        {% if app.user %}
+
+            {{ form_start(commentForm, {
+                'attr': {'class': 'comment-form'}
+            }) }}
+
+            <div class="form-group">
+                {{ form_label(commentForm.content) }}
+                {{ form_widget(commentForm.content) }}
+                {{ form_errors(commentForm.content) }}
+            </div>
+
+            <div class="form-group">
+                <label>Votre note</label>
+
+                <div class="star-picker"
+                     role="group"
+                     aria-label="Choisissez une note de 1 à 5">
+
+                    {% for i in 1..5 %}
+                        <button
+                            type="button"
+                            class="star-button"
+                            data-rating="{{ i }}"
+                            aria-label="{{ i }} sur 5"
+                            aria-pressed="false"
+                        >
+                            <i class="bi bi-star"
+                               aria-hidden="true"></i>
+                        </button>
+                    {% endfor %}
+
+                </div>
+
+                <p id="rating-message" class="rating-message">
+                    Cliquez sur les étoiles pour choisir votre note.
+                </p>
+
+                <div class="rating-field">
+                    {{ form_widget(commentForm.rating) }}
+                </div>
+
+                {{ form_errors(commentForm.rating) }}
+            </div>
+
+            {{ form_widget(commentForm.submit) }}
+
+            {{ form_end(commentForm) }}
+
+        {% else %}
+
+            <p>
+                Vous devez vous connecter pour publier un commentaire.
+            </p>
+
+            <a href="{{ path('app_login') }}" class="btn btn-primary">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Se connecter
+            </a>
+
+        {% endif %}
+
+    </section>
+
+
+
+    <hr>
+
+    <a href="{{ path('app_course_index') }}">
+        <i class="bi bi-arrow-left"></i>
+        Retour aux formations
+    </a>
+
+    <style>
+
+
+        .course-page-container {
+            width: min(1160px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 20px 0 40px;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 600px) {
+            .course-page-container {
+                width: calc(100% - 28px);
+                padding-top: 12px;
+                padding-bottom: 28px;
+            }
+        }
+
+
+        /* ===== Page générale ===== */
+        body {
+            color: #1e293b;
+        }
+
+        .course-tabs,
+        .course-panel,
+        body h1 {
+            box-sizing: border-box;
+        }
+
+        body h1 {
+            margin: 30px 0 12px;
+            color: #172554;
+            font-size: clamp(1.8rem, 4vw, 2.7rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.8px;
+        }
+
+        /* ===== Navigation des onglets ===== */
+        .course-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 28px 0 24px;
+            padding: 8px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+        }
+
+        .course-tab {
+            flex: 0 0 auto;
+            padding: 12px 19px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            background: transparent;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease,
+            box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .course-tab:hover {
+            background: #ffffff;
+            color: #1d4ed8;
+        }
+
+        .course-tab.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+        }
+
+        .course-tab:focus-visible,
+        .star-button:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        /* ===== Contenu des onglets ===== */
+        .course-panel {
+            margin-bottom: 28px;
+            padding: clamp(20px, 4vw, 36px);
+            overflow-wrap: anywhere;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+            animation: panelAppear 0.25s ease;
+        }
+
+        .course-panel[hidden] {
+            display: none;
+        }
+
+        .course-panel h2 {
+            margin: 0 0 22px;
+            color: #172554;
+            font-size: 1.55rem;
+            font-weight: 750;
+        }
+
+        .course-panel h3 {
+            margin: 22px 0 10px;
+            color: #334155;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .course-panel p {
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .course-panel strong {
+            color: #1e293b;
+        }
+
+        /* ===== Image et profil de formation ===== */
+        .course-image {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            max-height: 430px;
+            object-fit: cover;
+            margin: 0 0 28px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+        }
+
+        #profil > p {
+            margin: 12px 0;
+            padding: 14px 16px;
+            background: #f8fafc;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+        }
+
+        #profil > p strong {
+            display: inline-block;
+            min-width: 105px;
+        }
+
+        /* ===== Description complète et programme PDF ===== */
+        .full-description {
+            color: #475569;
+            font-size: 1rem;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .course-panel a {
+            color: #2563eb;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .course-panel a:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        #details a[download] {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding: 14px 20px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        #details a[download]:hover {
+            background: #dbeafe;
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+        /* ===== Messages flash ===== */
+        .alert {
+            margin: 16px 0;
+            padding: 14px 18px;
+            border-radius: 12px;
+        }
+
+        /* ===== Note moyenne ===== */
+        .course-average-rating {
+            margin-bottom: 26px;
+            padding: 22px;
+            background: linear-gradient(135deg, #fffbeb, #fff7ed);
+            border: 1px solid #fde68a;
+            border-radius: 16px;
+        }
+
+        .course-average-rating h3 {
+            margin-top: 0;
+        }
+
+        .comment-rating {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin: 12px 0;
+            color: #eab308;
+            font-size: 1.15rem;
+        }
+
+        .comment-rating span {
+            margin-left: 7px;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* ===== Cartes des commentaires ===== */
+        .comment-card {
+            margin: 16px 0;
+            padding: 22px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.2s ease, transform 0.2s ease,
+            box-shadow 0.2s ease;
+        }
+
+        .comment-card:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .comment-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-header strong {
+            overflow-wrap: anywhere;
+            color: #1e3a8a;
+        }
+
+        .comment-date {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .comment-content {
+            margin-bottom: 0;
+            color: #475569;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* ===== Formulaire de commentaire ===== */
+        .comment-form {
+            max-width: 720px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .form-group textarea,
+        .form-group input,
+        .form-group select {
+            max-width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            font: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 140px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #60a5fa;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .form-group ul,
+        .form-group .form-error-message {
+            color: #dc2626;
+        }
+
+        /* ===== Sélecteur d'étoiles ===== */
+        .star-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-button {
+            padding: 4px;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+
+        .star-button:hover {
+            transform: scale(1.15);
+        }
+
+        .star-button.selected,
+        .star-button.hovered {
+            color: #eab308;
+        }
+
+        .rating-message {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .rating-field {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        /* ===== Boutons ===== */
+        .course-panel button[type="submit"],
+        .course-panel .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .course-panel button[type="submit"] {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .course-panel button[type="submit"]:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        /* ===== Retour aux formations ===== */
+        body > hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        body a[href*="app_course_index"] {
+            font-weight: 650;
+        }
+
+        /* ===== Animation ===== */
+        @keyframes panelAppear {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 600px) {
+            body h1 {
+                margin-top: 22px;
+            }
+
+            .course-tabs {
+                gap: 6px;
+                padding: 6px;
+            }
+
+            .course-tab {
+                flex: 1 1 calc(50% - 6px);
+                padding: 11px 8px;
+                font-size: 0.88rem;
+            }
+
+            .course-panel {
+                padding: 18px;
+                border-radius: 15px;
+            }
+
+            .course-panel h2 {
+                font-size: 1.3rem;
+            }
+
+            .comment-card {
+                padding: 16px;
+            }
+
+            .star-button {
+                font-size: 1.8rem;
+            }
+
+            #profil > p strong {
+                min-width: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+    </style>
+
+    <script>
+        // Gestion des onglets
+        document.querySelectorAll('.course-tab').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.querySelectorAll('.course-tab').forEach(function (tab) {
+                    tab.classList.remove('active');
+                });
+
+                document.querySelectorAll('.course-panel').forEach(function (panel) {
+                    panel.hidden = true;
+                });
+
+                button.classList.add('active');
+                document.getElementById(button.dataset.tab).hidden = false;
+            });
+        });
+
+        // Sélection des étoiles
+        const starButtons = document.querySelectorAll('.star-button');
+        const ratingSelect = document.querySelector(
+            '.rating-field select'
+        );
+        const ratingMessage = document.getElementById('rating-message');
+
+        let selectedRating = ratingSelect ? Number(ratingSelect.value) : 0;
+
+        function updateStars(rating, hover = false) {
+            starButtons.forEach(function (button) {
+                const value = Number(button.dataset.rating);
+                const icon = button.querySelector('i');
+
+                const active = hover
+                    ? value <= rating
+                    : value <= selectedRating;
+
+                icon.className = active
+                    ? 'bi bi-star-fill'
+                    : 'bi bi-star';
+
+                button.classList.toggle(
+                    hover ? 'hovered' : 'selected',
+                    active
+                );
+
+                button.setAttribute(
+                    'aria-pressed',
+                    String(value === selectedRating)
+                );
+            });
+        }
+
+        starButtons.forEach(function (button) {
+            button.addEventListener('mouseenter', function () {
+                updateStars(Number(button.dataset.rating), true);
+            });
+
+            button.addEventListener('focus', function () {
+                updateStars(Number(button.dataset.rating), true);
+            });
+
+            button.addEventListener('click', function () {
+                selectedRating = Number(button.dataset.rating);
+
+                if (ratingSelect) {
+                    ratingSelect.value = String(selectedRating);
+                    ratingSelect.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+                }
+
+                ratingMessage.textContent =
+                    'Votre note : ' + selectedRating + '/5';
+
+                updateStars(selectedRating);
+            });
+        });
+
+        const starPicker = document.querySelector('.star-picker');
+
+        if (starPicker) {
+            starPicker.addEventListener('mouseleave', function () {
+                updateStars(selectedRating);
+            });
+        }
+
+        updateStars(selectedRating);
+    </script>
+</main>
+
+{% endblock %}

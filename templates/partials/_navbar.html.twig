@@ -1,0 +1,390 @@
+{% set currentUser = app.user %}
+
+<style>
+    .wl-navbar {
+        position: relative;
+        z-index: 1000;
+        width: 100%;
+        background: #ffffff;
+        border-bottom: 1px solid #e8edf5;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        font-family: Arial, sans-serif;
+    }
+
+    .wl-navbar * {
+        box-sizing: border-box;
+    }
+
+    .wl-navbar-inner {
+        max-width: 1240px;
+        min-height: 78px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .wl-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        color: #172554;
+        flex-shrink: 0;
+    }
+
+    .wl-brand-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #ffffff;
+        border-radius: 14px;
+        font-size: 23px;
+        font-weight: 800;
+        box-shadow: 0 5px 12px rgba(79, 70, 229, 0.22);
+    }
+
+    .wl-brand-name {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.8px;
+    }
+
+    .wl-brand-name span {
+        color: #6366f1;
+    }
+
+    .wl-nav-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .wl-nav-link {
+        position: relative;
+        padding: 11px 13px;
+        border-radius: 10px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .wl-nav-link:hover,
+    .wl-nav-link:focus-visible {
+        color: #4f46e5;
+        background: #eef2ff;
+    }
+
+    .wl-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    .wl-account {
+        position: relative;
+    }
+
+    .wl-account summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        list-style: none;
+        cursor: pointer;
+        padding: 8px 13px 8px 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 700;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .wl-account summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .wl-account summary:hover,
+    .wl-account[open] summary {
+        border-color: #c7d2fe;
+        background: #f8faff;
+    }
+
+    .wl-avatar {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 17px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .wl-account-arrow {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-left: 3px;
+    }
+
+    .wl-account-menu {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: 250px;
+        padding: 9px;
+        background: #ffffff;
+        border: 1px solid #e8edf5;
+        border-radius: 16px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
+    }
+
+    .wl-account-heading {
+        padding: 12px 12px 14px;
+        border-bottom: 1px solid #eef2f7;
+        margin-bottom: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .wl-account-heading strong {
+        display: block;
+        color: #172554;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .wl-account-heading small {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .wl-account-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 9px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .wl-account-menu a:hover {
+        color: #4f46e5;
+        background: #eef2ff;
+    }
+
+    .wl-account-menu .wl-admin-link {
+        color: #6d28d9;
+        background: #f5f3ff;
+        margin-top: 5px;
+    }
+
+    .wl-account-menu .wl-logout {
+        color: #dc2626;
+    }
+
+    .wl-account-menu .wl-logout:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .wl-login-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 17px;
+        border-radius: 11px;
+        background: #4f46e5;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .wl-login-link:hover {
+        background: #4338ca;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+        .wl-navbar-inner {
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .wl-nav-links {
+            order: 3;
+            width: 100%;
+            justify-content: flex-start;
+            border-top: 1px solid #eef2f7;
+            padding-top: 10px;
+        }
+
+        .wl-nav-link {
+            padding: 9px 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .wl-navbar-inner {
+            padding: 12px 14px;
+            gap: 12px;
+        }
+
+        .wl-brand-name {
+            font-size: 19px;
+        }
+
+        .wl-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+        }
+
+        .wl-account summary {
+            padding: 6px;
+            gap: 6px;
+        }
+
+        .wl-account summary > span:not(.wl-avatar):not(.wl-account-arrow) {
+            max-width: 85px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .wl-account-menu {
+            right: 0;
+            width: min(250px, calc(100vw - 28px));
+        }
+
+        .wl-nav-links {
+            gap: 2px;
+        }
+
+        .wl-nav-link {
+            font-size: 12px;
+            padding: 9px 8px;
+        }
+
+        .wl-login-link {
+            padding: 10px 12px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<header class="wl-navbar">
+    <div class="wl-navbar-inner">
+
+        <a href="{{ path('app_home') }}" class="wl-brand">
+            <span class="wl-brand-icon">W</span>
+            <span class="wl-brand-name">Web<span>Learning</span></span>
+        </a>
+
+        <nav class="wl-nav-links" aria-label="Navigation principale">
+            <a href="{{ path('app_home') }}" class="wl-nav-link">
+                Accueil
+            </a>
+
+            <a href="{{ path('app_course_index') }}" class="wl-nav-link">
+                Formations
+            </a>
+
+            <a href="/news" class="wl-nav-link">
+                Actualités
+            </a>
+
+            <a href="/contact" class="wl-nav-link">
+                Contact
+            </a>
+        </nav>
+
+        <div class="wl-nav-actions">
+            {% if currentUser %}
+                <details class="wl-account">
+                    <summary>
+                        <span class="wl-avatar">
+                            {% if is_granted('ROLE_ADMIN') %}
+                                A
+                            {% else %}
+                                {{ currentUser.firstName|default('U')|slice(0, 1)|upper }}
+                            {% endif %}
+                        </span>
+
+                        <span>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                Admin
+                            {% else %}
+                                {{ currentUser.firstName }} {{ currentUser.lastName }}
+                            {% endif %}
+                        </span>
+
+                        <span class="wl-account-arrow">▼</span>
+                    </summary>
+
+                    <div class="wl-account-menu">
+                        <div class="wl-account-heading">
+                            <strong>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    Espace administrateur
+                                {% else %}
+                                    Mon espace
+                                {% endif %}
+                            </strong>
+                            <small>Gérez votre compte</small>
+                        </div>
+
+                        <a href="{{ path('app_profile') }}">
+                            <span>👤</span> Mon compte
+                        </a>
+
+                        <a href="{{ path('app_profile_edit') }}">
+                            <span>⚙️</span> Modifier mon profil
+                        </a>
+
+                        <a href="{{ path('app_change_password') }}">
+                            <span>🔒</span> Changer le mot de passe
+                        </a>
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('app_admin_dashboard') }}"
+                               class="wl-admin-link">
+                                <span>📊</span> Administration
+                            </a>
+                        {% endif %}
+
+                        <a href="{{ path('app_logout') }}" class="wl-logout">
+                            <span>↪</span> Déconnexion
+                        </a>
+                    </div>
+                </details>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="wl-login-link">
+                    Connexion
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</header>

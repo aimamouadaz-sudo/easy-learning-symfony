@@ -1,0 +1,71 @@
+
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modifier une actualité{% endblock %}
+
+{% block body %}
+    <div class="container-fluid py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Modifier une actualité</h1>
+                        <p class="text-muted mb-0">
+                            Modifiez le titre, le contenu ou l'image de cette actualité.
+                        </p>
+                    </div>
+
+                    <a href="{{ path('app_admin_news_index') }}"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Retour
+                    </a>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+
+                        {% if item.imageName %}
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Image actuelle</label>
+                                <div>
+                                    <img
+                                        src="{{ asset('uploads/news/' ~ item.imageName) }}"
+                                        alt="{{ item.name }}"
+                                        class="img-fluid rounded"
+                                        style="max-height: 250px; object-fit: contain;"
+                                    >
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {{ form_start(form, {
+                            'attr': {'enctype': 'multipart/form-data'}
+                        }) }}
+
+                        {{ form_row(form.name) }}
+                        {{ form_row(form.content) }}
+                        {{ form_row(form.imageFile) }}
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i>
+                                Enregistrer les modifications
+                            </button>
+
+                            <a href="{{ path('app_admin_news_index') }}"
+                               class="btn btn-outline-secondary">
+                                Annuler
+                            </a>
+                        </div>
+
+                        {{ form_end(form) }}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}

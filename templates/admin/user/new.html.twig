@@ -1,0 +1,83 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Ajouter un utilisateur{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="mb-1">Ajouter un utilisateur</h2>
+                <p class="text-muted mb-0">
+                    Créez un nouveau compte depuis l'administration.
+                </p>
+            </div>
+
+            <a href="{{ path('app_admin_user_index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Retour à la liste
+            </a>
+        </div>
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(userForm, {
+            attr: {
+                class: 'card shadow-sm border-0',
+                enctype: 'multipart/form-data'
+            }
+        }) }}
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Informations du compte</h5>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    {{ form_row(userForm.firstName) }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form_row(userForm.lastName) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(userForm.email) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(userForm.plainPassword) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(userForm.imageFile) }}
+                </div>
+
+            </div>
+
+            <div class="alert alert-info mt-4 mb-0">
+                <i class="bi bi-info-circle"></i>
+                Le compte sera créé avec le rôle <strong>Utilisateur</strong>.
+            </div>
+        </div>
+
+        <div class="card-footer bg-white p-3 d-flex justify-content-end gap-2">
+            <a href="{{ path('app_admin_user_index') }}"
+               class="btn btn-light">
+                Annuler
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i>
+                Créer l'utilisateur
+            </button>
+        </div>
+
+        {{ form_end(userForm) }}
+
+    </div>
+{% endblock %}

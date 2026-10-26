@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Update my account - WebLearning{% endblock %}
+
+{% block body %}
+    <div class="container mt-5 mb-5" style="max-width: 700px;">
+        <h2>Update my account</h2>
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(profileForm, {'attr': {'enctype': 'multipart/form-data'}}) }}
+        {{ form_row(profileForm.firstName) }}
+        {{ form_row(profileForm.lastName) }}
+        {{ form_row(profileForm.email) }}
+        {{ form_row(profileForm.imageFile) }}
+
+        <button type="submit" class="btn btn-primary mt-3">
+            Save changes
+        </button>
+        {{ form_end(profileForm) }}
+    </div>
+{% endblock %}

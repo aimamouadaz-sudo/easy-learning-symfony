@@ -1,0 +1,43 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Tableau de bord - Administration{% endblock %}
+
+{% block body %}
+    <h2>Tableau de bord</h2>
+
+    <p>Bienvenue dans l'espace d'administration de WebLearning.</p>
+
+    <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">
+        <h3><i class="bi bi-gear"></i> Gestion du site</h3>
+
+        <p>
+            Gérez les formations, les utilisateurs, les commentaires et les actualités de la plateforme depuis cet espace.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+            <a href="{{ path('app_admin_course_index') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-book"></i>
+                Gestion des cours
+            </a>
+
+            <a href="{{ path('app_admin_user_index') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-people"></i>
+                Gestion des utilisateurs
+            </a>
+
+            <a href="{{ path('app_admin_comment_index') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-chat-left-text"></i>
+                Gestion des commentaires
+            </a>
+
+            <a href="{{ path('app_admin_news_index') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-newspaper"></i>
+                Gestion des actualités
+            </a>
+        </div>
+    </div>
+{% endblock %}

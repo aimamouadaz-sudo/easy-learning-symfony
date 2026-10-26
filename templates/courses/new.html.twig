@@ -1,0 +1,45 @@
+
+{% extends isAdminPage|default(false) ? 'admin/base.html.twig' : 'base.html.twig' %}
+
+{% block title %}
+    {{ pageTitle|default('Ajouter une formation') }}
+{% endblock %}
+
+{% block body %}
+    <h1>{{ pageTitle|default('Ajouter une formation') }}</h1>
+
+    {% if isAdminPage|default(false) %}
+        <p>
+            <a href="{{ path('app_admin_dashboard') }}">
+                <i class="bi bi-arrow-left"></i>
+                Retour au dashboard
+            </a>
+        </p>
+    {% endif %}
+
+    {{ form_start(form) }}
+
+    {{ form_row(form.title) }}
+
+    {{ form_row(form.price) }}
+
+    {{ form_row(form.description) }}
+
+    {{ form_row(form.fullDescription) }}
+
+    {{ form_row(form.duration) }}
+
+    {{ form_row(form.category) }}
+
+    {{ form_row(form.level) }}
+
+    {{ form_row(form.imageFile) }}
+
+    {{ form_row(form.programFile) }}
+
+    <button type="submit" class="btn btn-primary">
+        Enregistrer
+    </button>
+
+    {{ form_end(form) }}
+{% endblock %}

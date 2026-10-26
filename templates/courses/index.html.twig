@@ -1,0 +1,315 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos formations | WebLearning{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .courses-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 45px 24px 60px;
+        }
+
+        .courses-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .courses-header h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        .courses-header p {
+            color: #64748b;
+            font-size: 1.05rem;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .courses-count {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .course-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            background: #eef2ff;
+        }
+
+        .course-image-placeholder {
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+            color: #3730a3;
+            font-size: 3.5rem;
+        }
+
+        .course-card-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .course-label {
+            display: inline-block;
+            align-self: flex-start;
+            background: #eef2ff;
+            color: #4338ca;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 13px;
+        }
+
+        .course-title {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            font-weight: 750;
+            color: #0f172a;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .course-description {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin: 0 0 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .course-card-footer {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .course-price {
+            color: #0f766e;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .course-button {
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+            background: #4f46e5;
+            color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 650;
+            transition: background 0.2s ease;
+        }
+
+        .course-button:hover {
+            background: #3730a3;
+            color: #ffffff;
+        }
+
+        .courses-empty {
+            text-align: center;
+            padding: 55px 20px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        .courses-empty .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .courses-empty h2 {
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 950px) {
+            .courses-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .courses-page {
+                padding: 30px 16px 45px;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .course-image,
+            .course-image-placeholder {
+                height: 220px;
+            }
+
+            .course-card-body {
+                padding: 18px;
+            }
+
+            .course-card-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .course-button {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <main class="courses-page">
+
+        <header class="courses-header">
+            <h1>Découvrez nos formations</h1>
+
+            <p>
+                Développez vos compétences, apprenez de nouvelles technologies
+                et progressez à votre rythme grâce à nos formations en ligne.
+            </p>
+
+            <span class="courses-count">
+                {{ courses|length }}
+                formation(s) disponible(s)
+            </span>
+        </header>
+
+        {% if courses is not empty %}
+
+            <section class="courses-grid">
+
+                {% for course in courses %}
+
+                    <article class="course-card">
+
+                        {% if course.imageName %}
+                            <img
+                                class="course-image"
+                                src="{{ vich_uploader_asset(course, 'imageFile') }}"
+                                alt="{{ course.title }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div
+                                class="course-image-placeholder"
+                                aria-label="Aucune image disponible"
+                            >
+                                <span aria-hidden="true">📚</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="course-card-body">
+
+                            <span class="course-label">
+                                Formation en ligne
+                            </span>
+
+                            <h2 class="course-title">
+                                {{ course.title }}
+                            </h2>
+
+                            <p class="course-description">
+                                {% if course.description %}
+                                    {{ course.description|striptags|slice(0, 150) }}{% if course.description|striptags|length > 150 %}...{% endif %}
+                                {% else %}
+                                    Découvrez cette formation et développez
+                                    vos compétences grâce à notre plateforme
+                                    d'apprentissage.
+                                {% endif %}
+                            </p>
+
+                            <div class="course-card-footer">
+
+                                <span class="course-price">
+                                    {{ course.price }} €
+                                </span>
+
+                                <a
+                                    class="course-button"
+                                    href="{{ path('app_course_show', {id: course.id}) }}"
+                                >
+                                    Voir les détails →
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% else %}
+
+            <section class="courses-empty">
+                <div class="empty-icon" aria-hidden="true">📚</div>
+
+                <h2>Aucune formation disponible</h2>
+
+                <p>
+                    Les nouvelles formations seront bientôt disponibles.
+                    Revenez consulter notre catalogue prochainement.
+                </p>
+            </section>
+
+        {% endif %}
+
+    </main>
+{% endblock %}
